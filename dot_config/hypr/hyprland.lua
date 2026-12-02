@@ -110,9 +110,7 @@ local menu = "vicinae toggle"
 
 -- Active Keybinds
 -- -- Quit Hyprland with CTRL + ALT + BACKSPACE
-hl.bind("CTRL + ALT + Backspace", function()
-    hl.dispatch.exec_cmd("hyprshutdown")
-end)
+hl.bind("CTRL + ALT + Backspace", hl.dsp.exec_cmd("hyprshutdown"))
 
 hl.bind(mainMod .. "+ F4", hl.dsp.window.close())
 hl.bind(mainMod .. "+ SPACE", hl.dsp.exec_cmd(menu))
