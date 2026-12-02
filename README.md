@@ -24,7 +24,7 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 2. Clone this repository and link the files. Add `--ssh` to clone over SSH instead of HTTPS, which needs a GitHub SSH key on the computer and lets it push.
 
    ```sh
-   chezmoi init --apply calimaborges
+   chezmoi init --ssh --apply calimaborges
    ```
 
    On a computer that already has config files, review first. `chezmoi apply` replaces existing files without asking and without a backup:
