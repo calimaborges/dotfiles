@@ -16,7 +16,10 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
    ```sh
    # Arch Linux
-   sudo pacman -S chezmoi wezterm mcfly mise neovim tree-sitter-cli gnupg base-devel ttf-fantasque-nerd
+   sudo pacman -S chezmoi wezterm mcfly mise neovim tree-sitter-cli gnupg base-devel ttf-fantasque-nerd pass
+   yay -S vicinae-bin
+   yay -S snx-rs-headless
+   sudo systemctl enable --now snx-rs.service
    ```
 
    Other Linux distributions: follow the install pages for [chezmoi](https://www.chezmoi.io/install/), [WezTerm](https://wezterm.org/install/linux.html), and [mise](https://mise.jdx.dev/installing-mise.html), then install FantasqueSansM from [Nerd Fonts](https://www.nerdfonts.com/font-downloads).

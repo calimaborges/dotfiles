@@ -35,6 +35,24 @@ local function session_directory(workspace)
 	end
 end
 
+local function get_current_folder_name(tab)
+    local cwd_uri = tab.active_pane.current_working_dir
+    if not cwd_uri then
+        return tab.active_pane.title
+    end
+    local path = type(cwd_uri) == 'userdata' and cwd_uri.file_path or tostring(cwd_uri)
+    path = path:gsub('[/\\]+$', '')
+    if path == '' then
+        return '/'
+    end
+    return path:match('([^/\\]+)$') or path
+end
+
+wezterm.on('format-tab-title', function(tab, tabs, panes, config, hover, max_width)
+    local title = get_current_folder_name(tab)
+    return string.format(' %d: %s', tab.tab_index + 1, title)
+end)
+
 local function list_project_sessions()
     local chezmoi_directory = wezterm.home_dir .. "/.local/share/chezmoi"
 	local _, found_directories = wezterm.run_child_process({
@@ -157,8 +175,9 @@ wezterm.on("update-status", function(window)
 		table.insert(cells, { Foreground = { AnsiColor = is_active and "Green" or "White" } })
 		table.insert(cells, { Text = " " .. session_number .. " " .. name .. " " })
 	end
-	window:set_left_status(wezterm.format(cells))
-	window:set_right_status("")
+    table.insert(cells, { Text = '    ' })
+	window:set_right_status(wezterm.format(cells))
+	window:set_left_status("")
 end)
 
 local keys = {
@@ -170,8 +189,13 @@ local keys = {
 for session_number = 1, 9 do
 	table.insert(keys, {
 		key = tostring(session_number),
-		mods = "CTRL",
+		mods = "SUPER",
 		action = switch_to_session_number(session_number),
+	})
+	table.insert(keys, {
+		key = tostring(session_number),
+		mods = "CTRL",
+		action = act.ActivateTab(session_number - 1),
 	})
 end
 config.keys = keys

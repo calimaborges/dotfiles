@@ -144,6 +144,18 @@ hl.bind(mainMod .. "+ SHIFT + 1", hl.dsp.window.move({ workspace = 1 }))
 hl.bind(mainMod .. "+ SHIFT + 2", hl.dsp.window.move({ workspace = 2 }))
 hl.bind(mainMod .. "+ SHIFT + 3", hl.dsp.window.move({ workspace = 3 }))
 
+-- Switch groups with Super; outside a group, pass the key through to the app (e.g. WezTerm sessions)
+for index = 1, 5 do
+	hl.bind("SUPER + " .. index, function()
+		local window = hl.get_active_window()
+		if window and window.group and window.group.size > 1 then
+			hl.dispatch(hl.dsp.group.active({ index = index }))
+		else
+			hl.dispatch(hl.dsp.pass({ window = "activewindow" }))
+		end
+	end)
+end
+
 -- -- Laptop multimedia keys for volume and LCD brightness
 -- hl.bindel("", "XF86AudioRaiseVolume", "exec", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")
 -- hl.bindel("", "XF86AudioLowerVolume", "exec", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")

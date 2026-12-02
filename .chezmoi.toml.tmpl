@@ -1,2 +1,5 @@
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 mode = "symlink"
+
+[hooks.read-source-state.pre]
+    command = "{{ .chezmoi.sourceDir }}/.setup-pass.sh"
