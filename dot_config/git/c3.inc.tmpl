@@ -1,0 +1,6 @@
+[user]
+email = {{ (passFields "personal/config").c3email }}
+
+[credential "https://github.com"]
+    helper = "!f() { echo \"username=$()\"; echo \"password=$(pass show github/org-token | head -n1)\"; }; f"
+
