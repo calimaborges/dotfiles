@@ -133,9 +133,8 @@ hl.bind(mainMod .. "+ l", hl.dsp.group.next())
 hl.bind(mainMod .. "+ h", hl.dsp.group.prev())
 
 -- Switch workspaces with mainMod + [1-3]
--- hl.bind(mainMod .. "+ 1", hl.dsp.exec_cmd("focus-or-launch WezTerm wezterm"))
-hl.bind(mainMod .. "+ 1", hl.dsp.focus({ workspace = 1 }))
-hl.bind(mainMod .. "+ 2", hl.dsp.focus({ workspace = 2 }))
+hl.bind(mainMod .. "+ 1", hl.dsp.exec_cmd("focus-or-launch 1 org.wezfurlong.wezterm wezterm"))
+hl.bind(mainMod .. "+ 2", hl.dsp.exec_cmd("chromium-profiles"))
 hl.bind(mainMod .. "+ 3", hl.dsp.focus({ workspace = 3 }))
 
 -- Move active window to a workspace with mainMod + SHIFT + [1-3]

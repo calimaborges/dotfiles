@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Usage: focus-or-launch <workspace> <window-class> <command...>
+# Focus the app's window if it exists; otherwise open it on <workspace>.
+ws=$1; class=$2; shift 2
+if hyprctl clients -j | jq -e --arg c "$class" 'any(.[]; .class == $c)' >/dev/null; then
+  hyprctl dispatch "hl.dsp.focus({ window = \"class:^($class)\$\" })"
+else
+  hyprctl dispatch "hl.dsp.focus({ workspace = $ws })"
+  exec "$@"
+fi

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Focus Chromium if running; otherwise open one window per profile on workspace 2,
+# merged into a single group (tab order: personal, kinection, tst).
+if hyprctl clients -j | jq -e 'any(.[]; .class == "chromium")' >/dev/null; then
+  hyprctl dispatch 'hl.dsp.focus({ window = "class:^(chromium)$" })'
+  exit 0
+fi
+
+count_windows() { hyprctl clients -j | jq '[.[] | select(.class == "chromium")] | length'; }
+
+hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
+first=1
+for name in Default kinection tst; do
+  before=$(count_windows)
+  chromium --profile-directory="$name" >/dev/null 2>&1 &
+  for _ in $(seq 100); do [ "$(count_windows)" -gt "$before" ] && break; sleep 0.1; done
+  if [ $first = 1 ]; then
+    hyprctl dispatch 'hl.dsp.group.toggle()'
+    first=0
+  else
+    hyprctl dispatch 'hl.dsp.window.move({ into_group = "l" })'
+  fi
+done
+
+hyprctl dispatch 'hl.dsp.group.active({ index = 1 })'
