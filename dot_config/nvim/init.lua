@@ -88,7 +88,11 @@ require("nvim-treesitter").install({ -- no-op for parsers already installed
 	"css",
 	"javascript",
 	"tsx",
+	"turtle", -- RDF ontologies
+	"sparql",
 })
+
+vim.filetype.add({ extension = { ttl = "turtle", n3 = "turtle" } }) -- RDF files
 
 vim.api.nvim_create_autocmd("FileType", {
 	callback = function(event)
