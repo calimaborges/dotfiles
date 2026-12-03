@@ -63,6 +63,7 @@ vim.pack.add({
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" }, -- parser manager
 	"https://github.com/folke/which-key.nvim", -- key hints popup
 	"https://github.com/windwp/nvim-autopairs", -- auto-close brackets/quotes
+	"https://github.com/neovim/nvim-lspconfig", -- default LSP server definitions
 }, { confirm = false }) -- install without prompting
 
 vim.cmd.packadd("nvim.undotree") -- built-in undo tree viewer
@@ -102,6 +103,38 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 		vim.opt_local.foldmethod = "expr"
 		vim.opt_local.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+	end,
+})
+
+-- LSP (servers installed via mise, see dot_config/mise/config.toml)
+vim.lsp.enable({
+	"ts_ls", -- TypeScript / JavaScript / React (tsx, jsx)
+	"html",
+	"cssls",
+	"jsonls",
+	"eslint",
+})
+
+vim.diagnostic.config({ virtual_text = true, severity_sort = true })
+option.completeopt = "menu,menuone,noselect,popup"
+
+vim.api.nvim_create_autocmd("LspAttach", {
+	callback = function(event)
+		local client = vim.lsp.get_client_by_id(event.data.client_id)
+		local function lmap(lhs, rhs, desc)
+			vim.keymap.set("n", lhs, rhs, { buffer = event.buf, desc = desc })
+		end
+		lmap("gd", vim.lsp.buf.definition, "Go to definition")
+		lmap("gr", vim.lsp.buf.references, "References")
+		lmap("<leader>rn", vim.lsp.buf.rename, "Rename")
+		lmap("<leader>ca", vim.lsp.buf.code_action, "Code action")
+		lmap("<leader>f", function()
+			vim.lsp.buf.format({ async = true })
+		end, "Format")
+
+		if client and client:supports_method("textDocument/completion") then
+			vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
+		end
 	end,
 })
 
