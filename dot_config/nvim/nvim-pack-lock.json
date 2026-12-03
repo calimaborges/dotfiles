@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "conform.nvim": {
+      "rev": "3b3a6a296e1bb25ae31d7f41db53be7913a3ed82",
+      "src": "https://github.com/stevearc/conform.nvim"
+    },
     "nvim-autopairs": {
       "rev": "3172f40c16563db871a58f20d205c710ad782311",
       "src": "https://github.com/windwp/nvim-autopairs"

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Linux only: Chromium reads managed policies from /etc/chromium/policies/managed.
+{{ if eq .chezmoi.os "linux" -}}
+set -eu
+
+target="${HOME}/.config/chromium-policies"
+link="/etc/chromium/policies/managed"
+
+if [ "$(readlink "$link" 2>/dev/null || true)" = "$target" ]; then
+  exit 0
+fi
+
+sudo mkdir -p "$(dirname "$link")"
+sudo rm -rf "$link"
+sudo ln -s "$target" "$link"
+{{- end }}

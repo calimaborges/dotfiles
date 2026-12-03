@@ -64,6 +64,7 @@ vim.pack.add({
 	"https://github.com/folke/which-key.nvim", -- key hints popup
 	"https://github.com/windwp/nvim-autopairs", -- auto-close brackets/quotes
 	"https://github.com/neovim/nvim-lspconfig", -- default LSP server definitions
+	"https://github.com/stevearc/conform.nvim", -- formatter runner (per-filetype)
 }, { confirm = false }) -- install without prompting
 
 vim.cmd.packadd("nvim.undotree") -- built-in undo tree viewer
@@ -106,6 +107,27 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+-- Formatting: formatters per filetype (installed via mise); falls back to LSP formatting
+require("conform").setup({
+	formatters_by_ft = {
+		markdown = { "prettier" },
+	},
+	formatters = {
+		prettier = {
+			-- fall back to the mise shim when nvim was started without mise on PATH
+			command = function()
+				local exe = vim.fn.exepath("prettier")
+				return exe ~= "" and exe or vim.fn.expand("~/.local/share/mise/shims/prettier")
+			end,
+		},
+	},
+	default_format_opts = { lsp_format = "fallback" },
+})
+
+vim.keymap.set({ "n", "x" }, "<leader>f", function()
+	require("conform").format({ async = true })
+end, { desc = "Format" })
+
 -- LSP (servers installed via mise, see dot_config/mise/config.toml)
 vim.lsp.enable({
 	"ts_ls", -- TypeScript / JavaScript / React (tsx, jsx)
@@ -128,9 +150,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		lmap("gr", vim.lsp.buf.references, "References")
 		lmap("<leader>rn", vim.lsp.buf.rename, "Rename")
 		lmap("<leader>ca", vim.lsp.buf.code_action, "Code action")
-		lmap("<leader>f", function()
-			vim.lsp.buf.format({ async = true })
-		end, "Format")
 
 		if client and client:supports_method("textDocument/completion") then
 			vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })

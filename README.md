@@ -101,6 +101,14 @@ chezmoi git -- commit -m "Describe the change"
 chezmoi git push
 ```
 
+## Chromium
+
+Linux only. `~/.config/chromium-flags.conf` holds the launch flags. `~/.config/chromium-policies/` holds the managed policy JSON, including the force-installed Floccus extension. Chromium reads policies from `/etc/chromium/policies/managed`, so `chezmoi apply` runs a script that points that path at `~/.config/chromium-policies` with `sudo`. Restart Chromium and check `chrome://policy` after changing a policy.
+
+### Floccus
+
+The policy force-installs [Floccus](https://chromewebstore.google.com/detail/floccus-bookmarks-sync/fnaicdffflnofjppbagibeoednhnbjhg), but Floccus cannot be configured from dotfiles: it has no managed-storage schema, and it keeps its profiles in the Chromium profile. Setup is by hand in each profile.
+
 ## Zsh
 
 Files: `~/.zshenv` and, in `~/.config/zsh`, `.zshrc`, `.zprofile`, `aliases.zsh`, `git.zsh`, and `journal.zsh`.

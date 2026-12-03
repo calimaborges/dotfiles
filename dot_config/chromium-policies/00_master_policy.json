@@ -1,0 +1,13 @@
+{
+    "PasswordManagerEnabled": false,
+    "DownloadDirectory": "/home/caraugbor/downloads",
+    "TranslateEnabled": false,
+    "HighEfficiencyModeEnabled": true,
+    "AutofillCreditCardEnabled": false,
+    "AutofillAddressEnabled": false,
+    "DefaultNotificationsSetting": 2,
+    "ExtensionInstallForcelist": ["fnaicdffflnofjppbagibeoednhnbjhg;https://clients2.google.com/service/update2/crx"],
+    "SpellcheckEnabled": false,
+    "RestoreOnStartup": 1,
+    "SearchSuggestEnabled": false
+}
