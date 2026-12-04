@@ -1,5 +1,10 @@
+{{- $profile := promptChoiceOnce . "profile" "Machine profile" (list "personal" "monitored") -}}
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 mode = "symlink"
 
+[data]
+    profile = {{ $profile | quote }}
+{{ if eq $profile "personal" }}
 [hooks.read-source-state.pre]
     command = "{{ .chezmoi.sourceDir }}/.setup-pass.sh"
+{{ end }}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Focus Chromium if running; otherwise open one window per profile on workspace 2,
-# merged into a single group (tab order: personal, kinection, tst).
+# merged into a single group (tab order: the order of chromium_profiles in pass).
 # Focus the workspace instead of a window by class: matching by class picks an
 # arbitrary group member and switches the group's tab. Focusing the workspace
 # restores its last focused window, so the group keeps the tab you left.
@@ -14,7 +14,7 @@ count_windows() { hyprctl clients -j | jq '[.[] | select(.class == "chromium")] 
 
 hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
 first=1
-for name in Default kinection tst; do
+for name in {{ range splitList "," (passFields "personal/config").chromium_profiles }}{{ . | trim | quote }} {{ end }}; do
   before=$(count_windows)
   chromium --profile-directory="$name" >/dev/null 2>&1 &
   for _ in $(seq 100); do [ "$(count_windows)" -gt "$before" ] && break; sleep 0.1; done

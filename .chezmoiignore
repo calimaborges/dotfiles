@@ -1,8 +1,28 @@
 README.md
+
+{{- /* Profile "personal" is the only one with access to pass, SSH keys and the VPN. */}}
+{{ if ne .profile "personal" }}
+.config/git/c*.inc
+.ssh
+.local/bin/vpn
+{{ end }}
+
 {{ if ne .chezmoi.os "darwin" }}
 .config/amethyst
+.config/ardia
+.config/vicinae
+.local/bin/sync-ardia-profiles
+.local/bin/sync-ardia-extensions
 {{ end }}
+
 {{ if ne .chezmoi.os "linux" }}
-.config/chromium-policies
+.config/hypr
 .config/chromium-flags.conf
+.local/bin/focus-or-launch
+{{ end }}
+
+{{ if or (ne .chezmoi.os "linux") (ne .profile "personal") }}
+.config/chromium-policies
+link-chromium-policies.sh
+.local/bin/chromium-profiles
 {{ end }}

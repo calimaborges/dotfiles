@@ -1,7 +1,9 @@
 [core]
 	excludesfile = ~/neoarch/git/global-gitignore
+{{ if eq .profile "personal" -}}
 [user]
   name = {{ (passFields "personal/config").name }}
+{{ end -}}
 [init]
 	defaultBranch = main
 [filter "lfs"]
@@ -9,6 +11,7 @@
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
 	required = true
+{{ if eq .profile "personal" -}}
 [includeIf "gitdir:{{ .chezmoi.sourceDir }}/"]
   path = c1.inc
 [includeIf "gitdir:~/projects/{{ (passFields "personal/config").c1 }}/"]
@@ -17,6 +20,4 @@
   path = c2.inc
 [includeIf "gitdir:~/projects/{{ (passFields "personal/config").c3 }}/"]
   path = c3.inc
-[includeIf "gitdir:~/projects/{{ (passFields "personal/config").c4 }}/"]
-  path = c4.inc
-
+{{ end -}}
