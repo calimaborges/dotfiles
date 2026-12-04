@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Focus Chromium if running; otherwise open one window per profile on workspace 2,
 # merged into a single group (tab order: personal, kinection, tst).
-if hyprctl clients -j | jq -e 'any(.[]; .class == "chromium")' >/dev/null; then
-  hyprctl dispatch 'hl.dsp.focus({ window = "class:^(chromium)$" })'
+# Focus the workspace instead of a window by class: matching by class picks an
+# arbitrary group member and switches the group's tab. Focusing the workspace
+# restores its last focused window, so the group keeps the tab you left.
+ws=$(hyprctl clients -j | jq -r '[.[] | select(.class == "chromium")][0].workspace.id // empty')
+if [ -n "$ws" ]; then
+  hyprctl dispatch "hl.dsp.focus({ workspace = $ws })"
   exit 0
 fi
 
