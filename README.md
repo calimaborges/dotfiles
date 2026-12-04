@@ -111,9 +111,11 @@ The policy force-installs [Floccus](https://chromewebstore.google.com/detail/flo
 
 ## Zsh
 
-Files: `~/.zshenv` and, in `~/.config/zsh`, `.zshrc`, `.zprofile`, `aliases.zsh`, `git.zsh`, and `journal.zsh`.
+Files: `~/.zshenv` and, in `~/.config/zsh`, `.zprofile`, `.zshrc`, `history.zsh`, `shell.zsh`, `aliases.zsh`, `git.zsh`, `journal.zsh`, `prompt.zsh`, and `tools.zsh`.
 
-`~/.zshenv` sets `ZDOTDIR`, so every other zsh file lives in `~/.config/zsh`. `.zprofile` puts Homebrew and `~/.local/bin` on `PATH`. `.zshrc` activates mise and McFly when they are installed. History is large, shared across sessions, and deduplicated. Up arrow stays on normal zsh history; Ctrl-R opens McFly, which ranks by directory, recency, and exit status.
+`~/.zshenv` sets `ZDOTDIR`, so every other zsh file lives in `~/.config/zsh`. `.zprofile` puts Homebrew and `~/.local/bin` on `PATH`. `.zshrc` only sources the other files, in this order: `history`, `shell` (completion and key bindings), `aliases`, `git`, `journal`, `prompt`, `tools` (mise and McFly, when installed), and `local`. A file that does not exist is skipped.
+
+For machine-specific settings, create `~/.config/zsh/local.zsh`. It is not managed, and it loads last, so it can override anything above. History is large, shared across sessions, and deduplicated. Up arrow stays on normal zsh history; Ctrl-R opens McFly, which ranks by directory, recency, and exit status.
 
 On a computer that had the old setup, after the first apply remove any leftover `~/.zshrc` and the old `~/.config/zsh` → neoarch symlink if they still exist. If Atuin was installed before, uninstall it (`brew uninstall atuin` or the distro equivalent) and remove `~/.local/share/atuin` if you no longer want its database.
 
@@ -160,7 +162,7 @@ Files: `~/.config/git/config` and `c1.inc`, `c2.inc`, `c3.inc`. Only the `person
 
 ## Journal
 
-Files: `~/.config/zsh/journal.zsh`. It needs GnuPG and the Neovim config.
+Files: `~/.config/zsh/journal.zsh`. It needs GnuPG and the Neovim config. Only the `personal` profile gets it; `.zshrc` sources it only if the file exists.
 
 The journal is one GPG-encrypted Markdown file per day, `YYYY-MM-DD.md.gpg`, in the git repository at `~/projects/personal/journal`. `journal-edit` pulls that repository, creates today's entry encrypted to your default key, decrypts it once so the passphrase prompt comes before Neovim, and opens it beside the most recent earlier entry. If the pull fails, it asks before opening, because an entry written on another computer may be missing.
 

@@ -1,43 +1,6 @@
-HISTFILE="${HOME}/.zsh_history"
-HISTSIZE=100000
-SAVEHIST=100000
-
-setopt SHARE_HISTORY
-setopt INC_APPEND_HISTORY_TIME
-setopt EXTENDED_HISTORY
-setopt HIST_IGNORE_DUPS
-setopt HIST_IGNORE_ALL_DUPS
-setopt HIST_FIND_NO_DUPS
-setopt HIST_IGNORE_SPACE
-setopt HIST_REDUCE_BLANKS
-setopt HIST_VERIFY
-setopt HIST_EXPIRE_DUPS_FIRST
-
-autoload -Uz compinit
-compinit
-
-bindkey -e
-
-source "${ZDOTDIR}/aliases.zsh"
-source "${ZDOTDIR}/git.zsh"
-source "${ZDOTDIR}/journal.zsh"
-
-autoload -Uz vcs_info
-zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:git:*' formats ' (%b)'
-zstyle ':vcs_info:git:*' actionformats ' (%b|%a)'
-
-precmd() {
-  vcs_info
-}
-
-setopt PROMPT_SUBST
-PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
-
-if command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate zsh)"
-fi
-
-if command -v mcfly >/dev/null 2>&1; then
-  eval "$(mcfly init zsh)"
-fi
+# Load order matters: prompt and tools come after the other files, and
+# local.zsh comes last so it can override anything.
+for _file in history shell aliases git journal prompt tools local; do
+  [[ -r "${ZDOTDIR}/${_file}.zsh" ]] && source "${ZDOTDIR}/${_file}.zsh"
+done
+unset _file

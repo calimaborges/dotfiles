@@ -4,7 +4,9 @@ README.md
 {{ if ne .profile "personal" }}
 .config/git
 .ssh
-.local/bin/vpn
+.gnupg
+.config/zsh/journal.zsh
+.local
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
