@@ -3,3 +3,7 @@ email = {{ (passFields "personal/config").c1email }}
 
 [core]
 sshCommand = ssh -i ~/.ssh/id_ed25519_c1
+
+[credential "https://github.com"]
+    helper =
+    helper = "!f() { [ \"$1\" = get ] && pass show config/c1credential; }; f"
