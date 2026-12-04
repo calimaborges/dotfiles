@@ -61,7 +61,7 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
 7. **Journal.** Import your GPG secret key and clone the journal repository into `~/projects/personal/journal`.
 
-8. **Git.** Git config is not managed here yet. Set up `~/.config/git` by hand.
+8. **Git.** On the `personal` profile, chezmoi writes `~/.config/git` from `pass`, so `pass` must work first. On `monitored`, chezmoi leaves `~/.config/git` alone; set it up by hand.
 
 ## Sync
 
@@ -151,6 +151,12 @@ Files in `~/.config/nvim`: `init.lua`, `plugin/gpg.lua`, `after/ftplugin/markdow
 The built-in `vim.pack` installs the plugins and pins their revisions in `nvim-pack-lock.json`. A plugin removed from `init.lua` on one computer stays installed on the others until you run `:lua vim.pack.del({ "name" })` there.
 
 `plugin/gpg.lua` decrypts any `*.gpg` file into memory when it opens and encrypts it again on save, to the recipients the file already had or to your default key. These buffers get no swap, undo, or ShaDa file, so the plain text never reaches the disk. A file that cannot be decrypted opens empty and cannot be saved over.
+
+## Git
+
+Files: `~/.config/git/config` and `c1.inc`, `c2.inc`, `c3.inc`. Only the `personal` profile gets them. On `monitored`, `.chezmoiignore` skips the whole `~/.config/git` directory.
+
+`config` sets the global ignore file, the default branch, Git LFS, and your name. The name, the emails, and the project directory names come from `pass` (`personal/config`). `includeIf` blocks load an identity by directory: `c1.inc` for this repository and one `~/projects` directory, `c2.inc` and `c3.inc` for two others. `c1.inc` and `c2.inc` also set an SSH key and a GitHub credential helper that reads from `pass`.
 
 ## Journal
 

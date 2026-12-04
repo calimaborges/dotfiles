@@ -2,7 +2,7 @@ README.md
 
 {{- /* Profile "personal" is the only one with access to pass, SSH keys and the VPN. */}}
 {{ if ne .profile "personal" }}
-.config/git/c*.inc
+.config/git
 .ssh
 .local/bin/vpn
 {{ end }}
