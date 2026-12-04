@@ -65,6 +65,8 @@ vim.pack.add({
 	"https://github.com/windwp/nvim-autopairs", -- auto-close brackets/quotes
 	"https://github.com/neovim/nvim-lspconfig", -- default LSP server definitions
 	"https://github.com/stevearc/conform.nvim", -- formatter runner (per-filetype)
+	"https://github.com/nvim-lua/plenary.nvim", -- Lua helpers required by telescope
+	"https://github.com/nvim-telescope/telescope.nvim", -- fuzzy finder
 }, { confirm = false }) -- install without prompting
 
 vim.cmd.packadd("nvim.undotree") -- built-in undo tree viewer
@@ -73,10 +75,23 @@ require("which-key").setup({
 	icons = { mappings = false },
 	spec = {
 		{ "<leader>g", group = "git" },
+		{ "<leader>s", group = "search" },
 	},
 })
 
 require("nvim-autopairs").setup({})
+
+-- Telescope (find_files uses fd, live_grep uses rg)
+require("telescope").setup({
+	defaults = { file_ignore_patterns = { "^%.git/" } },
+	pickers = { find_files = { hidden = true } }, -- include dotfiles
+})
+local telescope = require("telescope.builtin")
+vim.keymap.set("n", "<leader>sf", telescope.find_files, { desc = "Find files" })
+vim.keymap.set("n", "<leader>sg", telescope.live_grep, { desc = "Grep in project" })
+vim.keymap.set("n", "<leader>sb", telescope.buffers, { desc = "Buffers" })
+vim.keymap.set("n", "<leader>sh", telescope.help_tags, { desc = "Help tags" })
+vim.keymap.set("n", "<leader>sr", telescope.oldfiles, { desc = "Recent files" })
 
 -- Treesitter
 require("nvim-treesitter").install({ -- no-op for parsers already installed
