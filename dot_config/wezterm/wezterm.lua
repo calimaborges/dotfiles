@@ -192,11 +192,13 @@ for session_number = 1, 9 do
 		mods = "SUPER",
 		action = switch_to_session_number(session_number),
 	})
-	table.insert(keys, {
-		key = tostring(session_number),
-		mods = "CTRL",
-		action = act.ActivateTab(session_number - 1),
-	})
+	if session_number ~= 6 then -- Ctrl+6 is left for Neovim's alternate file (Ctrl-^)
+		table.insert(keys, {
+			key = tostring(session_number),
+			mods = "CTRL",
+			action = act.ActivateTab(session_number - 1),
+		})
+	end
 end
 config.keys = keys
 

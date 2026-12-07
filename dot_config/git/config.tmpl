@@ -11,6 +11,9 @@
 	required = true
 [includeIf "gitdir:{{ .chezmoi.sourceDir }}/"]
   path = c1.inc
+[includeIf "gitdir:~/.password-store/"]
+  path = c1.inc
+[includeIf "gitdir:~/projects/{{ (passFields "personal/config").c1 }}/"]
 [includeIf "gitdir:~/projects/{{ (passFields "personal/config").c1 }}/"]
   path = c1.inc
 [includeIf "gitdir:~/projects/{{ (passFields "personal/config").c2 }}/"]

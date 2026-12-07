@@ -92,6 +92,9 @@ vim.keymap.set("n", "<leader>sg", telescope.live_grep, { desc = "Grep in project
 vim.keymap.set("n", "<leader>sb", telescope.buffers, { desc = "Buffers" })
 vim.keymap.set("n", "<leader>sh", telescope.help_tags, { desc = "Help tags" })
 vim.keymap.set("n", "<leader>sr", telescope.oldfiles, { desc = "Recent files" })
+vim.keymap.set("n", "<leader><leader>", function()
+	telescope.buffers({ sort_mru = true, ignore_current_buffer = true })
+end, { desc = "Switch buffer" })
 
 -- Treesitter
 require("nvim-treesitter").install({ -- no-op for parsers already installed
