@@ -28,3 +28,6 @@ README.md
 link-chromium-policies.sh
 .local/bin/chromium-profiles
 {{ end }}
+
+# macOS package list, used by brew bundle, not a dotfile
+Brewfile

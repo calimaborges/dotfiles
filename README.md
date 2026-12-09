@@ -6,17 +6,35 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
 ## New computer
 
-1. Install the packages. WezTerm must be there before step 2, which copies its terminfo on macOS. Ardia is not in these lists; install it separately.
+1. Install the packages. WezTerm must be there before step 4, which copies its terminfo on macOS. Ardia is not in these lists; install it separately.
+
+   On macOS, first install the Xcode Command Line Tools, which provide `git` and the compilers Homebrew needs. A dialog opens; click Install and wait. You need an administrator account.
+
+   ```sh
+   xcode-select --install
+   ```
+
+   Then install [Homebrew](https://brew.sh) and add it to your `PATH`. On Apple Silicon it lives in `/opt/homebrew`; on Intel, in `/usr/local`, and the `PATH` lines are not needed.
+
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   Then fetch this repository without applying it, which needs no key because the repository is public, and install everything in the `Brewfile`:
 
    ```sh
    # macOS
-   brew install chezmoi mcfly mise neovim tree-sitter-cli gnupg pinentry-mac
-   brew install --cask wezterm vicinae amethyst thaw font-fantasque-sans-mono-nerd-font
+   brew install chezmoi
+   chezmoi init calimaborges
+   brew bundle --file "$(chezmoi source-path)/Brewfile"
    ```
 
    ```sh
    # Arch Linux
    sudo pacman -S chezmoi wezterm mcfly mise neovim tree-sitter-cli gnupg base-devel ttf-fantasque-nerd pass
+   chezmoi init calimaborges
    yay -S vicinae-bin
    yay -S snx-rs-headless
    sudo systemctl enable --now snx-rs.service
@@ -24,32 +42,79 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
    Other Linux distributions: follow the install pages for [chezmoi](https://www.chezmoi.io/install/), [WezTerm](https://wezterm.org/install/linux.html), and [mise](https://mise.jdx.dev/installing-mise.html), then install FantasqueSansM from [Nerd Fonts](https://www.nerdfonts.com/font-downloads).
 
-2. Clone this repository and link the files. Add `--ssh` to clone over SSH instead of HTTPS, which needs a GitHub SSH key on the computer and lets it push.
+2. **Restore GPG keys from backup.** Do this before `chezmoi apply`: `pass` and the Git config need your key. The packages from step 1 include GnuPG. Mount or copy your backup, then import the secret key. The passphrase prompt appears for each key:
 
    ```sh
-   chezmoi init --ssh --apply calimaborges
+   gpg --import /path/to/backup/secret-keys.asc
    ```
 
-   On a computer that already has config files, review first. `chezmoi apply` replaces existing files without asking and without a backup:
+   Restore the trust level, or GnuPG warns on every use. If the backup has an ownertrust file, import it. Otherwise run `gpg --edit-key <KEYID>`, then `trust`, choose `5` (ultimate), and `save`:
 
    ```sh
-   chezmoi init calimaborges
+   gpg --import-ownertrust /path/to/backup/ownertrust.txt
+   ```
+
+   Check that the secret key is there, then that it can sign and decrypt:
+
+   ```sh
+   gpg --list-secret-keys --keyid-format long
+   echo test | gpg --clearsign
+   ```
+
+   Delete the copy of the backup on this computer when you are done. The pass store and the SSH keys come next.
+
+3. **Restore the pass store.** The store is a git repository, separate from this one, on a private remote. The SSH keys are not on this computer yet, so authenticate with GPG instead: `gpg-agent` can act as the SSH agent, using an authentication subkey (capability `[A]`) of the key you restored in step 2. Check that the key has one:
+
+   ```sh
+   gpg --list-secret-keys --keyid-format long --with-keygrip
+   ```
+
+   Look for a subkey marked `[A]` and note its keygrip. Without one, authenticate by another route: an HTTPS clone with an access token, or an SSH key from your backup.
+
+   Link only the managed GnuPG config, which enables the SSH agent, then list the subkey in `sshcontrol` and start the agent. Replace `<KEYGRIP>` with the `[A]` subkey's keygrip:
+
+   ```sh
+   chezmoi apply ~/.gnupg
+   echo "<KEYGRIP>" >> ~/.gnupg/sshcontrol
+   gpgconf --kill gpg-agent
+   export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+   ssh-add -L
+   ```
+
+   `ssh-add -L` must print the key. The remote must already have that public key, as a GitHub authentication key for example. Then clone the store and decrypt an entry, which tests the SSH and GPG halves together:
+
+   ```sh
+   git clone <pass-repository-url> ~/.password-store
+   pass personal/config
+   ```
+
+   Later steps read the Git config, the VPN, and the credential helpers from this store. Edit it only with `pass`, which commits each change; push with `pass git push`. The `export` lasts for this shell only. After `chezmoi apply`, the managed `~/.gnupg/gpg-agent.conf` keeps `enable-ssh-support`, but `sshcontrol` stays yours.
+
+4. **Link the files.** The repository was fetched in step 1, and `pass` now works, so the Git config can be written. Review first, because `chezmoi apply` replaces existing files without asking and without a backup:
+
+   ```sh
    chezmoi diff
    chezmoi apply
    ```
 
-3. **Zsh and mise.** Install the tools from the managed mise config, then start a new shell:
+   The clone from step 1 uses HTTPS and can only pull. To push, switch its remote to SSH, which works through the `gpg-agent` key from step 3:
+
+   ```sh
+   chezmoi git -- remote set-url origin git@github.com:calimaborges/dotfiles.git
+   ```
+
+5. **Zsh and mise.** Install the tools from the managed mise config, then start a new shell:
 
    ```sh
    mise install
    exec zsh
    ```
 
-4. **Neovim.** Run `nvim` once. It installs the plugins at the revisions in `nvim-pack-lock.json` and builds the Tree-sitter parsers.
+6. **Neovim.** Run `nvim` once. It installs the plugins at the revisions in `nvim-pack-lock.json` and builds the Tree-sitter parsers.
 
-5. **Vicinae, Amethyst, and Thaw** (macOS). Allow Vicinae and Amethyst under System Settings > Privacy & Security > Accessibility. Open Thaw and grant Accessibility, then Menu Bar Layout Access when it asks; Screen Recording is optional. Quit and reopen Amethyst, which manages no windows until it restarts with the permission. Add Amethyst and Thaw under System Settings > General > Login Items. Vicinae registers itself.
+7. **Vicinae, Amethyst, and Thaw** (macOS). Allow Vicinae and Amethyst under System Settings > Privacy & Security > Accessibility. Open Thaw and grant Accessibility, then Menu Bar Layout Access when it asks; Screen Recording is optional. Quit and reopen Amethyst, which manages no windows until it restarts with the permission. Add Amethyst and Thaw under System Settings > General > Login Items. Vicinae registers itself.
 
-6. **Ardia.** Open Ardia, then write the schema files and create the profiles. Afterwards, set the password managers and the control settings by hand, as [Ardia](#ardia) explains. Install Floccus for every profile:
+8. **Ardia.** Open Ardia, then write the schema files and create the profiles. Afterwards, set the password managers and the control settings by hand, as [Ardia](#ardia) explains. Install Floccus for every profile:
 
    ```sh
    ardia config init
@@ -59,9 +124,9 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
    Quit and reopen Ardia after `sync-ardia-extensions`. If Floccus is still missing, run `sync-ardia-extensions --web-store` and click Add on each Web Store tab.
 
-7. **Journal.** Import your GPG secret key and clone the journal repository into `~/projects/personal/journal`.
+9. **Journal.** Clone the journal repository into `~/projects/personal/journal`.
 
-8. **Git.** On the `personal` profile, chezmoi writes `~/.config/git` from `pass`, so `pass` must work first. On `monitored`, chezmoi leaves `~/.config/git` alone; set it up by hand.
+10. **Git.** On the `personal` profile, chezmoi writes `~/.config/git` from `pass`, so `pass` must work first. On `monitored`, chezmoi leaves `~/.config/git` alone; set it up by hand.
 
 ## Sync
 
@@ -76,6 +141,7 @@ This pulls the repository and applies it. WezTerm, Vicinae, and Ardia's `config.
 | App | After the pull |
 | --- | --- |
 | Zsh | `exec zsh` |
+| Homebrew | If the `Brewfile` changed, run `brew bundle --file "$(chezmoi source-path)/Brewfile"` |
 | mise | If `config.toml` changed, run `mise install` |
 | Neovim | Restart it. If `nvim-pack-lock.json` changed, run `:lua vim.pack.update(nil, { target = "lockfile" })` and confirm with `:write` |
 | Ardia | If `profiles.json` changed, run `sync-ardia-profiles` while Ardia is running. For Floccus on new machines or profiles, run `sync-ardia-extensions`, then quit and reopen Ardia |
@@ -88,6 +154,7 @@ Edits to managed files are already in the repository, because the files in `$HOM
 | Change | Before the commit |
 | --- | --- |
 | A file chezmoi does not manage yet | `chezmoi add ~/.config/example/example.conf`, then `chezmoi apply` to replace the original with a symlink |
+| Homebrew package | Install it with `brew install` or `brew install --cask`, then add a matching `brew "name"` or `cask "name"` line to the `Brewfile` |
 | mise tools or settings | `mise use -g …` or `mise settings set …`, which rewrite `config.toml` |
 | Neovim plugin versions | `:lua vim.pack.update()` and `:write`, which rewrite `nvim-pack-lock.json` |
 | Ardia setting | `ardia config set KEY VALUE`, then `ardia config check` |
@@ -108,6 +175,20 @@ Linux only. `~/.config/chromium-flags.conf` holds the launch flags. `~/.config/c
 ### Floccus
 
 The policy force-installs [Floccus](https://chromewebstore.google.com/detail/floccus-bookmarks-sync/fnaicdffflnofjppbagibeoednhnbjhg), but Floccus cannot be configured from dotfiles: it has no managed-storage schema, and it keeps its profiles in the Chromium profile. Setup is by hand in each profile.
+
+## Homebrew
+
+Files: `Brewfile`, in the repository only. It is not linked into `$HOME`, and Linux does not use it.
+
+[Homebrew](https://brew.sh) installs the macOS packages. The `Brewfile` lists them: `brew` lines for command-line tools and `cask` lines for apps and fonts. Packages installed by hand are not recorded, so add each one to the `Brewfile` or it is missing on the next computer.
+
+```sh
+brew bundle --file "$(chezmoi source-path)/Brewfile"          # install what is listed
+brew bundle cleanup --file "$(chezmoi source-path)/Brewfile"  # list installed packages that are not in the file
+brew upgrade                                                  # update everything
+```
+
+Add `--force` to `brew bundle cleanup` to uninstall the packages it lists. Review the list first.
 
 ## Zsh
 
