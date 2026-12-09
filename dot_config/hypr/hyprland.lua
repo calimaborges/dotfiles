@@ -142,6 +142,10 @@ hl.bind(mainMod .. "+ SHIFT + 1", hl.dsp.window.move({ workspace = 1 }))
 hl.bind(mainMod .. "+ SHIFT + 2", hl.dsp.window.move({ workspace = 2 }))
 hl.bind(mainMod .. "+ SHIFT + 3", hl.dsp.window.move({ workspace = 3 }))
 
+-- Special workspace: mainMod + S shows or hides it, mainMod + SHIFT + S sends the active window there
+hl.bind(mainMod .. "+ S", hl.dsp.workspace.toggle_special("magic"))
+hl.bind(mainMod .. "+ SHIFT + S", hl.dsp.window.move({ workspace = "special:magic", follow = false }))
+
 -- Switch groups with Super; outside a group, pass the key through to the app (e.g. WezTerm sessions)
 for index = 1, 5 do
 	hl.bind("SUPER + " .. index, function()

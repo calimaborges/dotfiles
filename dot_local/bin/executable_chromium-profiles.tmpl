@@ -1,23 +1,47 @@
 #!/usr/bin/env bash
-# Focus Chromium if running; otherwise open one window per profile on workspace 2,
-# merged into a single group (tab order: the order of chromium_profiles in pass).
+# Alt+2 on workspace 2:
+# - Chromium already there: just focus the workspace.
+# - Chromium only on other workspaces: open one window, without choosing a
+#   profile, in a group.
+# - No Chromium at all: open one window per profile, merged into a single group
+#   (tab order: the order of chromium_profiles in pass).
 # Focus the workspace instead of a window by class: matching by class picks an
 # arbitrary group member and switches the group's tab. Focusing the workspace
 # restores its last focused window, so the group keeps the tab you left.
-ws=$(hyprctl clients -j | jq -r '[.[] | select(.class == "chromium")][0].workspace.id // empty')
-if [ -n "$ws" ]; then
-  hyprctl dispatch "hl.dsp.focus({ workspace = $ws })"
+count_windows() { hyprctl clients -j | jq '[.[] | select(.class == "chromium")] | length'; }
+
+# Start Chromium with the given arguments and wait for its window to appear.
+open_window() {
+  local before
+  before=$(count_windows)
+  chromium "$@" >/dev/null 2>&1 &
+  for _ in $(seq 100); do
+    [ "$(count_windows)" -gt "$before" ] && return 0
+    sleep 0.1
+  done
+  return 1
+}
+
+# Special workspaces have no id, so they never match 2.
+if hyprctl clients -j | jq -e 'any(.[]; .class == "chromium" and .workspace.id == 2)' >/dev/null; then
+  hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
   exit 0
 fi
 
-count_windows() { hyprctl clients -j | jq '[.[] | select(.class == "chromium")] | length'; }
+if [ "$(count_windows)" -gt 0 ]; then
+  hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
+  open_window || exit 1
+  # The window may have joined an existing group; toggling would dissolve it.
+  if hyprctl activewindow -j | jq -e '(.grouped | length) == 0' >/dev/null; then
+    hyprctl dispatch 'hl.dsp.group.toggle()'
+  fi
+  exit 0
+fi
 
 hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
 first=1
 for name in {{ range splitList "," (passFields "personal/config").chromium_profiles }}{{ . | trim | quote }} {{ end }}; do
-  before=$(count_windows)
-  chromium --profile-directory="$name" >/dev/null 2>&1 &
-  for _ in $(seq 100); do [ "$(count_windows)" -gt "$before" ] && break; sleep 0.1; done
+  open_window --profile-directory="$name"
   if [ $first = 1 ]; then
     hyprctl dispatch 'hl.dsp.group.toggle()'
     first=0
