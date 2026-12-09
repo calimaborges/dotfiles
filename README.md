@@ -112,7 +112,7 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
 6. **Neovim.** Run `nvim` once. It installs the plugins at the revisions in `nvim-pack-lock.json` and builds the Tree-sitter parsers.
 
-7. **Vicinae, Amethyst, and Thaw** (macOS). Allow Vicinae and Amethyst under System Settings > Privacy & Security > Accessibility. Open Thaw and grant Accessibility, then Menu Bar Layout Access when it asks; Screen Recording is optional. Quit and reopen Amethyst, which manages no windows until it restarts with the permission. Add Amethyst and Thaw under System Settings > General > Login Items. Vicinae registers itself.
+7. **Vicinae, Amethyst, and Thaw** (macOS). Allow Vicinae and Amethyst under System Settings > Privacy & Security > Accessibility. Open Thaw and grant Accessibility, then Menu Bar Layout Access when it asks; Screen Recording is optional. Quit and reopen Amethyst, which manages no windows until it restarts with the permission. Add Amethyst and Thaw under System Settings > General > Login Items. Vicinae registers itself. Then turn off [natural scrolling](#scrolling).
 
 8. **Ardia.** Open Ardia, then write the schema files and create the profiles. Afterwards, set the password managers and the control settings by hand, as [Ardia](#ardia) explains. Install Floccus for every profile:
 
@@ -302,6 +302,18 @@ Files: `~/.config/amethyst/amethyst.yml`, on macOS only.
 ## Thaw
 
 No files. [Thaw](https://www.getthaw.app/) hides menu bar icons behind a click on macOS. Keep Wi‑Fi, battery, and the clock always visible and put the rest in the hidden section. For Bluetooth, AirDrop, and similar toggles, prefer moving them into Control Center in System Settings.
+
+## Scrolling
+
+No files. macOS turns natural scrolling on by default, and it applies to the trackpad and to mice. To turn it off from the terminal:
+
+```sh
+defaults write -g com.apple.swipescrolldirection -bool false
+```
+
+Log out and back in, because running apps and the system keep the old direction until then. To check, run `defaults read -g com.apple.swipescrolldirection`, which prints `0` when it is off. To turn it back on, use `-bool true`. The same switch is in System Settings > Trackpad > Scroll & Zoom (and > Mouse), which takes effect at once.
+
+Hyprland on Linux already has it off: `hyprland.lua` sets `natural_scroll = false` under `input.touchpad`.
 
 ## Ardia
 
