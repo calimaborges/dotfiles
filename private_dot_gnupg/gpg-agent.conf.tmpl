@@ -8,3 +8,8 @@ max-cache-ttl 28800
 # Separate cache TTLs for SSH keys (in seconds)
 default-cache-ttl-ssh 3600
 max-cache-ttl-ssh 28800
+{{ if eq .chezmoi.os "darwin" }}
+
+# Prompt for passphrases with the macOS dialog from the Brewfile
+pinentry-program {{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local{{ end }}/bin/pinentry-mac
+{{ end }}
