@@ -42,10 +42,10 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
    Other Linux distributions: follow the install pages for [chezmoi](https://www.chezmoi.io/install/), [WezTerm](https://wezterm.org/install/linux.html), and [mise](https://mise.jdx.dev/installing-mise.html), then install FantasqueSansM from [Nerd Fonts](https://www.nerdfonts.com/font-downloads).
 
-2. **Restore GPG keys from backup.** Do this before `chezmoi apply`: `pass` and the Git config need your key. The packages from step 1 include GnuPG. Mount or copy your backup, then import the secret key. The passphrase prompt appears for each key:
+2. **Restore GPG keys from backup.** Do this before `chezmoi apply`: `pass` and the Git config need your key. The packages from step 1 include GnuPG. Mount or copy your backup. `keys.asc.gpg` is the exported key, encrypted with a passphrase, because your own key cannot decrypt it before it exists. Decrypt it straight into the import, so the plain text never reaches the disk. GnuPG asks for the backup passphrase first, then for each key's own passphrase:
 
    ```sh
-   gpg --import /path/to/backup/secret-keys.asc
+   gpg --decrypt /path/to/backup/keys.asc.gpg | gpg --import
    ```
 
    Restore the trust level, or GnuPG warns on every use. If the backup has an ownertrust file, import it. Otherwise run `gpg --edit-key <KEYID>`, then `trust`, choose `5` (ultimate), and `save`:
