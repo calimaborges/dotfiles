@@ -78,14 +78,15 @@ This repository is public. Never add files that contain secrets, keys, or tokens
    chezmoi apply ~/.gnupg
    echo "<KEYGRIP>" >> ~/.gnupg/sshcontrol
    gpgconf --kill gpg-agent
+   gpgconf --launch gpg-agent
    export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
    ssh-add -L
    ```
 
-   `ssh-add -L` must print the key. The remote must already have that public key, as a GitHub authentication key for example. Then clone the store and decrypt an entry, which tests the SSH and GPG halves together:
+   `ssh-add -L` must print the key. If it says `Error connecting to agent`, the agent is not running or `~/.gnupg/gpg-agent.conf` lacks `enable-ssh-support`. Check that `chezmoi apply ~/.gnupg` finished without an error, then run the `gpgconf` and `export` lines again. If it prints `The agent has no identities`, the keygrip in `~/.gnupg/sshcontrol` is wrong or is not the `[A]` subkey's. The remote must already have that public key, as a GitHub authentication key for example. Then clone the store and decrypt an entry, which tests the SSH and GPG halves together:
 
    ```sh
-   git clone <pass-repository-url> ~/.password-store
+   git clone git@github.com:calimaborges/password-store.git ~/.password-store
    pass personal/config
    ```
 
