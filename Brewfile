@@ -9,9 +9,10 @@ brew "mise"
 brew "neovim"
 brew "pinentry-mac"
 brew "tree-sitter-cli"
+brew "pass"
 
 # Apps (WezTerm must be installed before the first `chezmoi apply`)
-cask "wezterm"
+cask "wezterm@nightly"
 cask "vicinae"
 cask "amethyst"
 cask "thaw"
