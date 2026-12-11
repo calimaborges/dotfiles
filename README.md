@@ -450,6 +450,16 @@ Log out and back in, because running apps and the system keep the old direction 
 
 Hyprland on Linux already has it off: `hyprland.lua` sets `natural_scroll = false` under `input.touchpad`.
 
+## Keyboard (AltGr)
+
+Files: `~/.config/hypr/hyprland.lua`, on Linux only.
+
+The layout is US International with AltGr dead keys, so `Right Alt` + a letter types accents and symbols (for example `ç`, `á`, `€`) while the plain keys stay US.
+
+- **Linux:** Hyprland sets `kb_layout = "us"` and `kb_variant = "altgr-intl"` under `input`, along with `kb_options = "caps:hyper"`, which turns Caps Lock into Hyper. For a Brazilian ABNT2 keyboard, use `kb_layout = "br"` and `kb_variant = "abnt2"` instead.
+- **macOS:** no files here. Install the [osx-us-altgr-intl](https://github.com/xv0x7c0/osx-us-altgr-intl) keyboard layout, then add it in System Settings > Keyboard > Input Sources. Right Option acts as AltGr.
+- **Windows:** [win-us-intl-altgr](https://github.com/thomasfaingnaert/win-us-intl-altgr/releases).
+
 ## Ardia
 
 Files: `~/.config/ardia/config.json`, `~/.config/ardia/profiles.json`, `~/.local/bin/sync-ardia-profiles`, and `~/.local/bin/sync-ardia-extensions`.
