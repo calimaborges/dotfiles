@@ -3,8 +3,9 @@
 # - Chromium already there: just focus the workspace.
 # - Chromium only on other workspaces: open one window, without choosing a
 #   profile, in a group.
-# - No Chromium at all: open one window per profile, merged into a single group
-#   (tab order: the order of chromium_profiles in pass).
+# - No Chromium at all: open one window with the first profile of
+#   chromium_profiles in pass (the personal one). Other profiles are opened
+#   manually.
 # Focus the workspace instead of a window by class: matching by class picks an
 # arbitrary group member and switches the group's tab. Focusing the workspace
 # restores its last focused window, so the group keeps the tab you left.
@@ -39,15 +40,4 @@ if [ "$(count_windows)" -gt 0 ]; then
 fi
 
 hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'
-first=1
-for name in {{ range splitList "," (passFields "personal/config").chromium_profiles }}{{ . | trim | quote }} {{ end }}; do
-  open_window --profile-directory="$name"
-  if [ $first = 1 ]; then
-    hyprctl dispatch 'hl.dsp.group.toggle()'
-    first=0
-  else
-    hyprctl dispatch 'hl.dsp.window.move({ into_group = "l" })'
-  fi
-done
-
-hyprctl dispatch 'hl.dsp.group.active({ index = 1 })'
+open_window --profile-directory={{ index (splitList "," (passFields "personal/config").chromium_profiles) 0 | trim | quote }}
