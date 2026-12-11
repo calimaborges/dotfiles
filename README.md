@@ -42,11 +42,10 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 
    Other Linux distributions: follow the install pages for [chezmoi](https://www.chezmoi.io/install/), [WezTerm](https://wezterm.org/install/linux.html), and [mise](https://mise.jdx.dev/installing-mise.html), then install FantasqueSansM from [Nerd Fonts](https://www.nerdfonts.com/font-downloads).
 
-2. **Restore GPG keys from backup.** Do this before `chezmoi apply`: `pass` and the Git config need your key. The packages from step 1 include GnuPG. Mount or copy your backup. `keys.asc.gpg` is the exported key, encrypted with a passphrase, because your own key cannot decrypt it before it exists. Decrypt it straight into the import, so the plain text never reaches the disk. GnuPG asks for the backup passphrase first, then for each key's own passphrase:
+2. **Restore GPG keys from backup.** Do this before `chezmoi apply`: `pass` and the Git config need your key. The packages from step 1 include GnuPG. Mount or copy your backup. Restore `keys.asc.gpg`, not `master-key.asc.gpg`: it has the subkeys and no primary key, so the computer ends up with `sec#`, like the others. See [Backups](#backups). The file is encrypted with its own passphrase, because your own key cannot decrypt it before it exists. Decrypt it straight into the import, so the plain text never reaches the disk. GnuPG asks for the backup passphrase first, then for each key's own passphrase:
 
    ```sh
-   gpg --decrypt /path/to/backup/keys.asc.gpg > keys.asc
-   gpg --import keys.asc
+   gpg --decrypt /path/to/backup/keys.asc.gpg | gpg --import
    ```
 
    Restore the trust level, or GnuPG warns on every use. If the backup has an ownertrust file, import it. Otherwise run `gpg --edit-key <KEYID>`, then `trust`, choose `5` (ultimate), and `save`:
@@ -55,28 +54,25 @@ This repository is public. Never add files that contain secrets, keys, or tokens
    gpg --import-ownertrust /path/to/backup/ownertrust.txt
    ```
 
-   Check that the secret key is there, then that it can sign and decrypt:
+   Check that the subkeys are there (the primary shows as `sec#`), then that it can sign and decrypt:
 
    ```sh
    gpg --list-secret-keys --keyid-format long
    echo test | gpg --clearsign
    ```
 
-   Delete the copy of the backup on this computer when you are done. The pass store and the SSH keys come next.
+   Delete the copy of the backup on this computer when you are done. The pass store comes next, authenticated by the SSH subkeys that came back with the key.
 
-3. **Restore the pass store.** The store is a git repository, separate from this one, on a private remote. The SSH keys are not on this computer yet, so authenticate with GPG instead: `gpg-agent` can act as the SSH agent, using an authentication subkey (capability `[A]`) of the key you restored in step 2. Check that the key has one:
+3. **Restore the pass store.** The store is a git repository, separate from this one, on a private remote. The SSH keys never touch disk: each GitHub account has its own authentication subkey (`[A]`) inside your GPG key, and `gpg-agent` acts as the SSH agent. The subkeys came back with the key in step 2. Check that they are there:
 
    ```sh
    gpg --list-secret-keys --keyid-format long --with-keygrip
    ```
 
-   Look for a subkey marked `[A]` and note its keygrip. Without one, authenticate by another route: an HTTPS clone with an access token, or an SSH key from your backup.
-
-   Link only the managed GnuPG config, which enables the SSH agent, then list the subkey in `sshcontrol` and start the agent. Replace `<KEYGRIP>` with the `[A]` subkey's keygrip:
+   You should see one `[A]` subkey per account. Their keygrips are already listed in the managed `~/.gnupg/sshcontrol`, so link only the managed GnuPG config, then restart the agent so it reads `gpg-agent.conf` and `sshcontrol`:
 
    ```sh
    chezmoi apply ~/.gnupg
-   echo "<KEYGRIP>" >> ~/.gnupg/sshcontrol
    gpgconf --kill gpg-agent
    gpgconf --launch gpg-agent
    export GPG_TTY="$(tty)"
@@ -84,7 +80,7 @@ This repository is public. Never add files that contain secrets, keys, or tokens
    ssh-add -L
    ```
 
-   `ssh-add -L` must print the key. If it says `Error connecting to agent`, the agent is not running or `~/.gnupg/gpg-agent.conf` lacks `enable-ssh-support`. Check that `chezmoi apply ~/.gnupg` finished without an error, then run the `gpgconf` and `export` lines again. If it prints `The agent has no identities`, the keygrip in `~/.gnupg/sshcontrol` is wrong or is not the `[A]` subkey's. The remote must already have that public key, as a GitHub authentication key for example. On macOS the managed config also sets `pinentry-mac`, so the passphrase prompt is a dialog. Check the connection first. The first time, GitHub's host key needs a `yes`, and the greeting names your account:
+   `ssh-add -L` must print one key per account. If it says `Error connecting to agent`, the agent is not running or `~/.gnupg/gpg-agent.conf` lacks `enable-ssh-support`. Check that `chezmoi apply ~/.gnupg` finished without an error, then run the `gpgconf` and `export` lines again. If it prints `The agent has no identities`, the keygrips in `~/.gnupg/sshcontrol` do not match the subkeys of the key you restored; see [SSH and signing keys](#ssh-and-signing-keys). On macOS the managed config also sets `pinentry-mac`, so the passphrase prompt is a dialog. Check the connection. The first time, GitHub's host key needs a `yes`, and the greeting names the account that owns the key the agent offered first:
 
    ```sh
    ssh -T git@github.com
@@ -97,7 +93,7 @@ This repository is public. Never add files that contain secrets, keys, or tokens
    pass personal/config
    ```
 
-   Later steps read the Git config, the VPN, and the credential helpers from this store. Edit it only with `pass`, which commits each change; push with `pass git push`. The `export` lasts for this shell only. After `chezmoi apply`, the managed `~/.gnupg/gpg-agent.conf` keeps `enable-ssh-support`, but `sshcontrol` stays yours.
+   Later steps read the Git config, the VPN, and the credential helpers from this store. Edit it only with `pass`, which commits each change; push with `pass git push`. The `export` lasts for this shell only; after step 4, the managed `~/.config/zsh/gpg.zsh` sets `SSH_AUTH_SOCK` and `GPG_TTY` in every new shell, once `gpg-agent.conf` has `enable-ssh-support`. Without it, WezTerm's own agent is used, which has none of these keys. Do not run `ssh-add`: `gpg-agent` appends the keys it adds to `sshcontrol`, which this repository manages.
 
 4. **Link the files.** The repository was fetched in step 1, and `pass` now works, so the Git config can be written. Review first, because `chezmoi apply` replaces existing files without asking and without a backup:
 
@@ -136,6 +132,136 @@ This repository is public. Never add files that contain secrets, keys, or tokens
 9. **Journal.** Clone the journal repository into `~/projects/personal/journal`.
 
 10. **Git.** On the `personal` profile, chezmoi writes `~/.config/git` from `pass`, so `pass` must work first. On `monitored`, chezmoi leaves `~/.config/git` alone; set it up by hand.
+
+## SSH and signing keys
+
+There are no SSH private keys on disk. Each GitHub account has its own authentication subkey (`[A]`) inside your GPG key. `gpg-agent` signs with it, and `~/.ssh/id_ed25519_<identity>.pub` only tells `ssh` which key to ask for. Git uses the same key to sign commits and tags. GPG subkeys cannot be named, so the identity is recorded in three places: the `.pub` file name, a comment above the keygrip in `private_dot_gnupg/sshcontrol`, and the comment at the end of the public key, which GitHub shows as the key's title.
+
+The primary key (`[C]`) is kept offline: `gpg -K` shows `sec#` on the daily computer. Adding a subkey needs the primary, so it happens in a temporary keyring, and only the subkeys come back.
+
+### Backups
+
+Subkeys can always be made again from the primary key, but the primary cannot be replaced, so the two are backed up separately:
+
+| File | Contents | Used for | Keep it |
+|---|---|---|---|
+| `master-key.asc.gpg` | Primary and all subkeys | Adding or replacing subkeys; disaster recovery | Offline, in two places, with a long passphrase of its own |
+| `keys.asc.gpg` | Subkeys only | Setting up a computer (step 2 of [New computer](#new-computer)) | Anywhere convenient, such as a USB stick |
+| `revoke.asc` | Revocation certificate for the key | Revoking the key if the master backup is lost or stolen | With the master backup |
+
+Give each file a different passphrase. A leaked `keys.asc.gpg` lets someone use your subkeys until you revoke them, but not make new ones or extend the key. A leaked `master-key.asc.gpg` means replacing the whole key. [Add or replace a key](#add-or-replace-a-key) refreshes both files. To check a backup without touching your keyring, import it into a throwaway one and look at `gpg -K --with-keygrip`: the master backup shows `sec` and every `ssb`, the subkeys backup shows `sec#` and every `ssb`:
+
+```sh
+export GNUPGHOME=$(mktemp -d)
+gpg --decrypt /path/to/backup/master-key.asc.gpg | gpg --import
+gpg -K --with-keygrip
+rm -rf "$GNUPGHOME"; unset GNUPGHOME
+```
+
+Never keep a backup inside this repository, which is public.
+
+### Add or replace a key
+
+1. **Restore the master backup into a temporary keyring.** Do every step down to the cleanup in this one terminal, because `GNUPGHOME` only applies to the shell that sets it. `FPR` is the primary key's fingerprint, from `gpg --list-secret-keys --keyid-format long`:
+
+   ```sh
+   export GNUPGHOME=$(mktemp -d)
+   gpg --decrypt /path/to/backup/master-key.asc.gpg | gpg --import
+   FPR=<fingerprint of the primary key>
+   gpg -K    # the primary must say "sec", not "sec#"
+   ```
+
+2. **Create the subkey**, one identity at a time, so the newest `[A]` subkey is always the one you just made. Use the expiry of the other subkeys (`gpg -K` shows it):
+
+   ```sh
+   gpg --quick-add-key "$FPR" ed25519 auth 2027-07-29
+   ```
+
+3. **Read off its ID and keygrip**, then export the public key as `id_ed25519_<identity>.pub` and add the label (use the real identity, for example `c1`):
+
+   ```sh
+   gpg --list-secret-keys --keyid-format LONG --with-keygrip
+   gpg --export-ssh-key $SUBKEY_ID! > id_ed25519_c1.pub
+   cat id_ed25519_c1.pub
+   ```
+
+   The file must be one line: `ssh-ed25519 AAAA...`. Keep the `!` after the subkey ID; it exports exactly that subkey.
+
+   Repeat steps 2 and 3 for each identity you are adding, one at a time.
+
+4. **Back up again.** The existing backups do not have the new subkeys, and this terminal is the only place with the primary and the new subkeys together. Replace both files, check that they decrypt, and make the revocation certificate if you do not have one yet (see [Backups](#backups)):
+
+   ```sh
+   gpg --export-secret-keys --armor "$FPR" | gpg --symmetric --output master-key.asc.gpg
+   gpg --export-secret-subkeys --armor "$FPR" | gpg --symmetric --output keys.asc.gpg
+   gpg --decrypt master-key.asc.gpg | head -1
+   gpg --decrypt keys.asc.gpg | head -1
+   gpg --gen-revoke "$FPR" > revoke.asc
+   ```
+
+   Move the files out of this directory to their places. Never leave them in the repository.
+
+5. **Bring the subkeys to the normal keyring.** This exports the subkeys without the primary secret, so the daily computer keeps `sec#`:
+
+   ```sh
+   gpg --export-secret-subkeys --armor "$FPR" > ~/subkeys.asc
+   ```
+
+   In a **new terminal**, where `GNUPGHOME` is not set:
+
+   ```sh
+   gpg --import ~/subkeys.asc
+   gpg -K --with-keygrip    # the new [A] subkeys are listed; the primary stays sec#
+   ```
+
+6. **Register each key in the repository**, in the new terminal:
+   - Copy `id_ed25519_<identity>.pub` over `private_dot_ssh/id_ed25519_<identity>.pub`.
+   - In `private_dot_gnupg/sshcontrol`, put the keygrip under a comment that names the account:
+
+     ```
+     # c1
+     <KEYGRIP>
+     ```
+
+   - Add a new identity to its `dot_config/git/<identity>.inc.tmpl` the way `c1.inc.tmpl` does: `signingkey`, `commit.gpgsign`, `tag.gpgsign`, and `sshCommand = ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_<identity>.pub`.
+
+7. **Upload each public key to its GitHub account twice**, under Settings > SSH and GPG keys: once as an *Authentication key* and once as a *Signing key*. GitHub keeps them separate. Commits show as Verified only with the signing key.
+
+8. **Test it.** `chezmoi apply ~/.gnupg` links `sshcontrol` without needing `pass`:
+
+   ```sh
+   chezmoi apply ~/.gnupg
+   gpgconf --kill gpg-agent
+   gpgconf --launch gpg-agent
+   export GPG_TTY="$(tty)"
+   export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+   ssh-add -L
+   ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_c1.pub -T git@github.com
+   ```
+
+   `ssh-add -L` lists the key, and GitHub's greeting names the account that owns it. Then commit in one of that identity's projects and run `git log --show-signature -1`. Do not run a full `chezmoi apply` until every identity that signs has its key, because commits fail in the projects of an identity whose key is missing.
+
+9. **Clean up the temporary keyring.** In the terminal from step 1:
+
+   ```sh
+   gpgconf --kill gpg-agent
+   rm -rf "$GNUPGHOME" ~/subkeys.asc
+   ```
+
+   The temporary keyring and `~/subkeys.asc` are on disk, not in memory. The keys in them keep their own passphrase, so this is acceptable for now; moving the temporary keyring to RAM (`mktemp -d /dev/shm/gnupg.XXXXXX`) is a later hardening step. Delete both when you are done.
+
+### Remove an old key
+
+Add the replacement and confirm it works first, then remove the old key from GitHub. Delete the old subkey from the normal keyring (the primary is not needed for this). In `gpg --edit-key`, subkeys are numbered in listing order, so check that the `*` is on the `[A]` line before `delkey`; deleting the `[E]` subkey would make the pass store unreadable:
+
+```sh
+gpg --edit-key <FPR>
+gpg> key 3
+gpg> delkey
+gpg> save
+```
+
+Deleting an `[A]` subkey does not touch `pass`: the entries are encrypted to the `[E]` subkey. It does end SSH access wherever that key was registered, including the account that hosts the password store, until the new key is uploaded.
 
 ## Sync
 
@@ -248,7 +374,7 @@ The built-in `vim.pack` installs the plugins and pins their revisions in `nvim-p
 
 Files: `~/.config/git/config` and `c1.inc`, `c2.inc`, `c3.inc`. Only the `personal` profile gets them. On `monitored`, `.chezmoiignore` skips the whole `~/.config/git` directory.
 
-`config` sets the global ignore file, the default branch, Git LFS, and your name. The name, the emails, and the project directory names come from `pass` (`personal/config`). `includeIf` blocks load an identity by directory: `c1.inc` for this repository and one `~/projects` directory, `c2.inc` and `c3.inc` for two others. `c1.inc` and `c2.inc` also set an SSH key and a GitHub credential helper that reads from `pass`.
+`config` sets the global ignore file, the default branch, Git LFS, and your name. The name, the emails, and the project directory names come from `pass` (`personal/config`). `includeIf` blocks load an identity by directory: `c1.inc` for this repository and one `~/projects` directory, `c2.inc` and `c3.inc` for two others. `c1.inc` and `c2.inc` also pin one SSH key (a `.pub` file in `~/.ssh`, signed for by `gpg-agent`) and a GitHub credential helper that reads from `pass`. Commits and tags are signed with that same SSH key (`gpg.format = ssh`), so upload each public key to its GitHub account twice, as an authentication key and as a signing key.
 
 ## Journal
 

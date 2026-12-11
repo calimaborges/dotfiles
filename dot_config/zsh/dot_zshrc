@@ -1,6 +1,6 @@
 # Load order matters: prompt and tools come after the other files, and
 # local.zsh comes last so it can override anything.
-for _file in history shell aliases git journal prompt tools local; do
+for _file in history shell aliases git gpg journal prompt tools local; do
   [[ -r "${ZDOTDIR}/${_file}.zsh" ]] && source "${ZDOTDIR}/${_file}.zsh"
 done
 unset _file

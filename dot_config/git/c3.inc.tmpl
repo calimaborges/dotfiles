@@ -1,2 +1,12 @@
 [user]
 email = {{ (passFields "personal/config").c3email }}
+signingkey = ~/.ssh/id_ed25519_c3.pub
+
+[commit]
+gpgsign = true
+
+[tag]
+gpgsign = true
+
+[core]
+sshCommand = ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_c3.pub

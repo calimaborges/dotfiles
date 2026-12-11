@@ -1,0 +1,8 @@
+# Keygrips of the [A] subkeys gpg-agent offers as SSH keys, one per GitHub account.
+# List them with: gpg --list-secret-keys --keyid-format long --with-keygrip
+
+# c1
+CAE68DC04D5759E054344F66C15A5560020D578A
+# c2
+A9F19020F372FEDBA1E0F9E9F08FCAB21AFC322A
+# <KEYGRIP_C4>
