@@ -93,7 +93,7 @@ This repository is public. Never add files that contain secrets, keys, or tokens
    pass personal/config
    ```
 
-   Later steps read the Git config, the VPN, and the credential helpers from this store. Edit it only with `pass`, which commits each change; push with `pass git push`. The `export` lasts for this shell only; after step 4, the managed `~/.config/zsh/gpg.zsh` sets `SSH_AUTH_SOCK` and `GPG_TTY` in every new shell, once `gpg-agent.conf` has `enable-ssh-support`. Without it, WezTerm's own agent is used, which has none of these keys. Do not run `ssh-add`: `gpg-agent` appends the keys it adds to `sshcontrol`, which this repository manages.
+   Later steps read the Git config, the VPN, and the credential helpers from this store. Edit it only with `pass`, which commits each change; push with `pass git push`. The `export` lasts for this shell only; after step 4, the managed `~/.config/zsh/gpg.zsh` sets `SSH_AUTH_SOCK` and `GPG_TTY` in every new shell, once `gpg-agent.conf` has `enable-ssh-support`. Without it, WezTerm's own agent is used, which has none of these keys. On macOS, the LaunchAgent `~/Library/LaunchAgents/local.gpg-agent-ssh-auth-sock.plist` does the same for GUI apps such as Vicinae at login; restart an app that was already open. Do not run `ssh-add`: `gpg-agent` appends the keys it adds to `sshcontrol`, which this repository manages.
 
 4. **Link the files.** The repository was fetched in step 1, and `pass` now works, so the Git config can be written. Review first, because `chezmoi apply` replaces existing files without asking and without a backup:
 

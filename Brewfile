@@ -16,6 +16,8 @@ cask "wezterm@nightly"
 cask "vicinae"
 cask "amethyst"
 cask "thaw"
+cask "claude-code"
+cask "tailscale-app"
 
 # Fonts
 cask "font-fantasque-sans-mono-nerd-font"

@@ -1,0 +1,14 @@
+#!/bin/sh
+# macOS only: (re)load the LaunchAgent so GUI apps get gpg-agent's SSH socket
+# without logging out. Apps already running keep their old SSH_AUTH_SOCK until
+# restarted.
+# plist hash: {{ include "Library/LaunchAgents/local.gpg-agent-ssh-auth-sock.plist.tmpl" | sha256sum }}
+{{ if eq .chezmoi.os "darwin" -}}
+set -eu
+
+plist="${HOME}/Library/LaunchAgents/local.gpg-agent-ssh-auth-sock.plist"
+domain="gui/$(id -u)"
+
+launchctl bootout "$domain" "$plist" 2>/dev/null || true
+launchctl bootstrap "$domain" "$plist"
+{{- end }}

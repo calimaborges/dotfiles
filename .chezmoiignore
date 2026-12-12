@@ -6,6 +6,8 @@ README.md
 .ssh
 .gnupg
 .config/zsh/journal.zsh
+Library/LaunchAgents/local.gpg-agent-ssh-auth-sock.plist
+load-gpg-agent-ssh-auth-sock.sh
 .local
 {{ end }}
 
@@ -13,6 +15,8 @@ README.md
 .config/amethyst
 .config/ardia
 .config/vicinae
+Library/LaunchAgents/local.gpg-agent-ssh-auth-sock.plist
+load-gpg-agent-ssh-auth-sock.sh
 .local/bin/sync-ardia-profiles
 .local/bin/sync-ardia-extensions
 {{ end }}

@@ -1,0 +1,22 @@
+{{- $gpgconf := printf "%s/bin/gpgconf" (ternary "/opt/homebrew" "/usr/local" (eq .chezmoi.arch "arm64")) -}}
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Point GUI apps (Vicinae, editors) at gpg-agent's SSH socket at login, the way
+  ~/.config/zsh/gpg.zsh does for shells. Without it, launchd hands them macOS's
+  own ssh-agent, which has none of the keys in ~/.gnupg/sshcontrol.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.gpg-agent-ssh-auth-sock</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>{{ $gpgconf }} --launch gpg-agent; /bin/launchctl setenv SSH_AUTH_SOCK "$({{ $gpgconf }} --list-dirs agent-ssh-socket)"</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>
