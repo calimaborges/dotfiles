@@ -10,6 +10,7 @@ brew "neovim"
 brew "pinentry-mac"
 brew "tree-sitter-cli"
 brew "pass"
+brew "pinentry-mac"
 
 # CYBER
 brew "hashcat"
