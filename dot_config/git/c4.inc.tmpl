@@ -1,8 +1,15 @@
 [user]
 email = {{ (passFields "personal/config").c4email }}
+signingkey = ~/.ssh/id_ed25519_c4.pub
+
+[commit]
+gpgsign = true
+
+[tag]
+gpgsign = true
 
 [core]
-sshCommand = ssh -i ~/.ssh/id_ed25519_c4
+sshCommand = ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_c4.pub
 
 [credential "https://github.com"]
     helper =

@@ -11,6 +11,11 @@ brew "pinentry-mac"
 brew "tree-sitter-cli"
 brew "pass"
 
+# CYBER
+brew "hashcat"
+brew "dcmtk"
+brew "nmap"
+
 # Apps (WezTerm must be installed before the first `chezmoi apply`)
 cask "wezterm@nightly"
 cask "vicinae"
