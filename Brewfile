@@ -11,6 +11,7 @@ brew "pinentry-mac"
 brew "tree-sitter-cli"
 brew "pass"
 brew "pinentry-mac"
+brew "snx-rs"
 
 # CYBER
 brew "hashcat"
@@ -24,6 +25,7 @@ cask "amethyst"
 cask "thaw"
 cask "claude-code"
 cask "tailscale-app"
+cask "docker"
 
 # Fonts
 cask "font-fantasque-sans-mono-nerd-font"
