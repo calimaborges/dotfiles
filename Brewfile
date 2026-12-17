@@ -12,6 +12,11 @@ brew "tree-sitter-cli"
 brew "pass"
 brew "pinentry-mac"
 brew "snx-rs"
+brew "awscli"
+brew "ripgrep"
+
+tap "atlassian/homebrew-acli"
+brew "acli"
 
 # CYBER
 brew "hashcat"
@@ -25,7 +30,7 @@ cask "amethyst"
 cask "thaw"
 cask "claude-code"
 cask "tailscale-app"
-cask "docker"
+cask "docker-desktop"
 
 # Fonts
 cask "font-fantasque-sans-mono-nerd-font"
