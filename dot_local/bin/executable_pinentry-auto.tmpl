@@ -1,0 +1,17 @@
+#!/bin/sh
+# Chooses the pinentry for gpg-agent. Over SSH the shell sets
+# PINENTRY_USER_DATA=tty (see ~/.config/zsh/gpg.zsh) and the prompt goes to the
+# terminal. Otherwise it uses the desktop dialog.
+{{ if eq .chezmoi.os "darwin" -}}
+prefix={{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local{{ end }}
+gui="$prefix/bin/pinentry-mac"
+curses="$prefix/bin/pinentry-curses"
+{{- else -}}
+gui=/usr/bin/pinentry
+curses=/usr/bin/pinentry-curses
+{{- end }}
+
+if [ "${PINENTRY_USER_DATA:-}" = tty ] && [ -x "$curses" ]; then
+  exec "$curses" "$@"
+fi
+exec "$gui" "$@"
