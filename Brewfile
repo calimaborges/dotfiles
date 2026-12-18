@@ -14,6 +14,7 @@ brew "pinentry-mac"
 brew "snx-rs"
 brew "awscli"
 brew "ripgrep"
+brew "git-lfs"
 
 tap "atlassian/homebrew-acli"
 brew "acli"
@@ -22,6 +23,7 @@ brew "acli"
 brew "hashcat"
 brew "dcmtk"
 brew "nmap"
+brew "hydra"
 
 # Apps (WezTerm must be installed before the first `chezmoi apply`)
 cask "wezterm@nightly"
